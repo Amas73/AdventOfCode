@@ -1,0 +1,1 @@
+# Python cache and compiled filesecho __pycache__/echo *.py[cod]echo *$py.classecho.echo # Virtual environmentsecho .venv/echo venv/echo env/echo.echo # Jupyter Notebook checkpointsecho .ipynb_checkpoints/echo.echo # IDE and OS filesecho .vscode/echo .idea/echo Thumbs.dbecho .DS_Store
