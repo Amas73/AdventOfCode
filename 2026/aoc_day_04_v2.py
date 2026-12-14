@@ -6,7 +6,7 @@ import re
 os.chdir('./2026')
 
 fn = "data_test_day_04.txt"
-# fn = "data_test_day_04b.txt"
+fn = "data_test_day_04b.txt"
 # fn = "data_day_04.txt"
 
 data = [x.strip('\n') for x in open(fn).readlines()]
@@ -17,6 +17,7 @@ def get_codes(barcode_string):
   for c in codes:
     if c not in tmp:
       tmp += c
+  if len(tmp) == 0: tmp = 'r'
   return tmp
 
 def shortest_instruction(barcode_str):
@@ -28,20 +29,26 @@ def shortest_instruction(barcode_str):
   found = False
   for x in range(l):
     letter = barcode_str[x]
+    tmp_cases = []
     for n, case in enumerate(cases):
-      tmp_case = cases.pop(n)
+      tmp_case = cases[n]
       if letter != '?':
-        cases.append(tmp_case + letter)
+        tmp_cases.append(tmp_case + letter)
       else:
         for c in codes:
-          cases.append(tmp_case + c)
-    for case in cases:
-      print(case)
+          tmp_cases.append(tmp_case + c)
+    cases = tmp_cases
+    for n, case in enumerate(cases):
       seq = case * ceil(l / len(case))
-      if seq[:l] == barcode_str:
-        found = True
-        instruction_cnt = len(case)
-        break
+      if re.match(match[:n], case):
+        print(case)
+        if re.match(match, seq[:l]):
+          found = True
+          instruction_cnt = len(case)
+          break
+      else:
+        tmp_cases.pop(n)
+    cases = tmp_cases
     if found:
       break 
   print(f"shortest seq: {case}, instruction_cnt: {instruction_cnt}")
@@ -55,5 +62,6 @@ for barcode in data:
 print(f"part 1: {tot1}")
 
 barcode = ''.join(data)
+print(f"barcode: {barcode}")
 tot2 = shortest_instruction(barcode)
 print(f"part 2: {tot2}")
