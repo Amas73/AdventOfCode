@@ -3,10 +3,27 @@ import re
 from collections import defaultdict
 from math import isqrt
 
-fn = "data_test_day_06.txt"
-fn = "data_day_06.txt"
-
 CONNECTION_PATTERN = re.compile(r"(\d+)\-(.+)")
+ORIENTATION_PATTERN = re.compile(r"(\d+)-(\d+),(\d+)")
+
+PART_CONFIG = {
+  "test" : {
+    "filename": "data_test_day_06.txt",
+    "orientation": "1-11,20 2-10,22 3-12,20",
+    "target": 7
+  },
+  "prod": {
+    "filename": "data_day_06.txt",
+    "orientation": "1-47,30 2-29,59 3-56,35",
+    "target": 2026
+  }
+}
+
+def get_orientation(text):
+  return [
+    (int(node), int(row), int(column))
+    for node, row, column in ORIENTATION_PATTERN.findall(text)
+  ]
 
 def get_connections(filename):
   text = filename.read_text().splitlines()
@@ -96,15 +113,62 @@ def build_grid(adjacency):
     for row in range(size)
   ]
 
+def grid_orientations(grid):
+  size = len(grid)
+
+  for flipped in (False, True):
+    for rotations in range(4):
+      oriented = [row[:] for row in grid]
+
+      for _ in range(rotations):
+        oriented = [list(row) for row in zip(*oriented[::-1])]
+
+      if flipped:
+        oriented = [row[::-1] for row in oriented]
+
+      yield oriented
+
+def orient_grid(grid, orientation):
+  for oriented in grid_orientations(grid):
+    oriented_positions = {
+      node: (row, column)
+      for row, values in enumerate(oriented)
+      for column, node in enumerate(values)
+    }
+
+    offsets = set()
+    for node, expected_row, expected_column in orientation:
+      if node not in oriented_positions:
+        continue
+
+      row, column = oriented_positions[node]
+      offsets.add((expected_row - row, expected_column - column))
+
+    if len(offsets) == 1:
+      row_offset, column_offset = offsets.pop()
+      return {
+        node: (row + row_offset, column + column_offset)
+        for node, (row, column) in oriented_positions.items()
+      }
+
+  raise ValueError("Could not align the grid with the orientation anchors")
+
 def main():
+  config = PART_CONFIG["test"]
+  # config = PART_CONFIG["prod"]
   folder = Path(__file__).parent
-  connections = get_connections(folder / fn)
+  connections = get_connections(folder / config["filename"])
   adjacency = get_adjacency(connections)
   grid = build_grid(adjacency)
 
-  middle_x = len(grid) // 2
-  middle_y = len(grid[0]) // 2
-  print(f"Part 1: {grid[middle_x][middle_y]}")
+  middle_row = len(grid) // 2
+  middle_column = len(grid[0]) // 2
+  print(f"Part 1: {grid[middle_row][middle_column]}")
+
+  orientation = get_orientation(config["orientation"])
+  absolute_positions = orient_grid(grid, orientation)
+  target = config["target"]
+  print(f"Part 2: {absolute_positions[target]}")
   
 if __name__ == "__main__":
   main()
