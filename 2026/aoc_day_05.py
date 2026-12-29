@@ -39,17 +39,39 @@ operations = {
   'bksp': bksp
 }
 
+def apply_button(display, button):
+  func = re.findall(r'\D+', button)
+  if func and func[0] in operations:
+    return operations[func[0]](display, re.findall(r'\d+', button))
+  if not func:
+    return concat(display, button)
+  return display
+
 values = []
 for x in product(data, repeat = 3):
   display = '0'
   for v in x:
-    func = re.findall(r'\D+', v)
-    if func and func[0] in operations:
-      display = operations[func[0]](display, re.findall(r'\d+', v))
-    else:
-      if not func:
-        display = concat(display, v)
+    display = apply_button(display, v)
   if int(display) not in values:
     values.append(int(display)) 
 
 print(f"Part 1: {sum(values)}")
+
+reachable = set()
+visited = set()
+stack = ['0']
+
+while stack:
+  display = stack.pop()
+  if display in visited:
+    continue
+
+  visited.add(display)
+  reachable.add(int(display))
+
+  for button in data:
+    next_display = apply_button(display, button)
+    if int(next_display) <= 9999:
+      stack.append(next_display)
+
+print(f"Part 2: {sum(reachable)}")
